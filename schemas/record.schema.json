@@ -21,6 +21,23 @@
           "pattern": "^[A-Z]{3}$"
         }
       }
+    },
+    "fileRef": {
+      "description": "Reference to a file in the files/ directory of the archive.",
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "description": "Path to the file inside the archive in the files/ directory.",
+          "type": "string",
+          "pattern": "^files/[A-Za-z0-9.-]+$"
+        },
+        "description": {
+          "description": "Contextual text description of the file for this reference.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "properties": {
@@ -111,6 +128,13 @@
           "price": {
             "description": "Fee stated for this job.",
             "$ref": "#/$defs/price"
+          },
+          "files": {
+            "description": "References to attached files of this job in the files/ directory.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/fileRef"
+            }
           }
         }
       }
@@ -188,6 +212,13 @@
           "price": {
             "description": "Fee stated for the entire part line, already including the quantity.",
             "$ref": "#/$defs/price"
+          },
+          "files": {
+            "description": "References to attached files of this part in the files/ directory.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/fileRef"
+            }
           }
         }
       }
@@ -195,6 +226,13 @@
     "price": {
       "description": "Total stated for the visit. It does not have to match the sum of the line prices.",
       "$ref": "#/$defs/price"
+    },
+    "files": {
+      "description": "References to attached files of the visit in the files/ directory (documents, photographs).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fileRef"
+      }
     }
   }
 }

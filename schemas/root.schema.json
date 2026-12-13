@@ -4,6 +4,25 @@
   "description": "Vehicle and edition of the standard. Located at the root of the log's ZIP archive.",
   "type": "object",
   "required": ["standard", "vehicle"],
+  "$defs": {
+    "fileRef": {
+      "description": "Reference to a file in the files/ directory of the archive.",
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "description": "Path to the file inside the archive in the files/ directory.",
+          "type": "string",
+          "pattern": "^files/[A-Za-z0-9.-]+$"
+        },
+        "description": {
+          "description": "Contextual text description of the file for this reference.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
   "properties": {
     "standard": {
       "description": "Edition of the standard according to which the log is compiled.",
@@ -37,6 +56,13 @@
           "description": "Registration plate. A human-readable label, not included in the record signature.",
           "type": "string",
           "minLength": 1
+        },
+        "files": {
+          "description": "References to vehicle files in the files/ directory (photographs, documents). Not included in the record signature.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fileRef"
+          }
         }
       }
     }
