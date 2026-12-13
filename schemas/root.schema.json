@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "root.json",
+  "description": "Vehicle and edition of the standard. Located at the root of the log's ZIP archive.",
+  "type": "object",
+  "required": ["standard", "vehicle"],
+  "properties": {
+    "standard": {
+      "description": "Edition of the standard according to which the log is compiled.",
+      "const": "1"
+    },
+    "vehicle": {
+      "description": "The vehicle to which the log relates.",
+      "type": "object",
+      "required": ["vin"],
+      "properties": {
+        "vin": {
+          "description": "VIN per ISO 3779: 17 characters, without I, O, Q.",
+          "type": "string",
+          "pattern": "^[A-HJ-NPR-Z0-9]{17}$"
+        },
+        "make": {
+          "description": "Make. A human-readable label, not included in the record signature.",
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "description": "Model. A human-readable label, not included in the record signature.",
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "description": "Year of manufacture. A human-readable label, not included in the record signature.",
+          "type": "integer"
+        },
+        "plate": {
+          "description": "Registration plate. A human-readable label, not included in the record signature.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

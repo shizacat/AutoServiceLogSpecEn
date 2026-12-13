@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Record file",
+  "description": "One visit. Located in the works/ directory of the log's ZIP archive.",
+  "type": "object",
+  "required": ["standard", "vin", "id", "date", "odometer", "performer", "jobs", "parts"],
+  "$defs": {
+    "price": {
+      "description": "A stated amount. amount is a decimal string, currency is an ISO 4217 code.",
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": {
+          "description": "Non-negative decimal string without an exponent. Zero means free.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "description": "Alphabetic ISO 4217 currency code.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  },
+  "properties": {
+    "standard": {
+      "description": "The same edition as in root.json.",
+      "const": "1"
+    },
+    "vin": {
+      "description": "The same VIN as in root.json.",
+      "type": "string",
+      "pattern": "^[A-HJ-NPR-Z0-9]{17}$"
+    },
+    "id": {
+      "description": "Record identifier, unique within the log. It is part of the file name, therefore it is restricted to the alphabet of file names. A UUID per RFC 9562 is recommended.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.-]+$"
+    },
+    "date": {
+      "description": "Calendar date of the visit.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "time": {
+      "description": "Time of day with an offset from UTC.",
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$"
+    },
+    "odometer": {
+      "description": "Odometer reading.",
+      "type": "object",
+      "required": ["value", "unit"],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unit": {
+          "description": "km — kilometers, mi — miles.",
+          "enum": ["km", "mi"]
+        }
+      }
+    },
+    "performer": {
+      "description": "Performer: the owner or the service.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "description": "owner — the owner, service — the service.",
+          "enum": ["owner", "service"]
+        },
+        "name": {
+          "description": "Display name of the service. Required for service, not allowed for owner.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": { "kind": { "const": "service" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "required": ["name"]
+      },
+      "else": {
+        "properties": { "name": false }
+      }
+    },
+    "corrects": {
+      "description": "id of the record that this record corrects.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.-]+$"
+    },
+    "jobs": {
+      "description": "Performed jobs.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["description"],
+        "properties": {
+          "description": {
+            "description": "A statement of what was done, not instructions on how to do it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "price": {
+            "description": "Fee stated for this job.",
+            "$ref": "#/$defs/price"
+          }
+        }
+      }
+    },
+    "parts": {
+      "description": "Parts and materials of the visit. May be empty.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "quantity", "unit", "role"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity": {
+            "description": "Quantity. Fractional values are allowed.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "description": "pcs — pieces, set — set, l — liters, ml — milliliters, kg — kilograms, g — grams.",
+            "enum": ["pcs", "set", "l", "ml", "kg", "g"]
+          },
+          "role": {
+            "description": "replaced — replaced, installed — installed where there was none, consumed — consumed without replacing a unit.",
+            "enum": ["replaced", "installed", "consumed"]
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "partNumber": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource": {
+            "description": "Service limit of the part counted from the date and mileage of the visit. Distance, time, or both. If both are set, the limit is the one reached first.",
+            "type": "object",
+            "properties": {
+              "distance": {
+                "type": "object",
+                "required": ["value", "unit"],
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "description": "km — kilometers, mi — miles.",
+                    "enum": ["km", "mi"]
+                  }
+                }
+              },
+              "time": {
+                "type": "object",
+                "required": ["value", "unit"],
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "description": "month — calendar month from the visit date, day — day.",
+                    "enum": ["month", "day"]
+                  }
+                }
+              }
+            },
+            "anyOf": [
+              { "required": ["distance"] },
+              { "required": ["time"] }
+            ]
+          },
+          "price": {
+            "description": "Fee stated for the entire part line, already including the quantity.",
+            "$ref": "#/$defs/price"
+          }
+        }
+      }
+    },
+    "price": {
+      "description": "Total stated for the visit. It does not have to match the sum of the line prices.",
+      "$ref": "#/$defs/price"
+    }
+  }
+}
