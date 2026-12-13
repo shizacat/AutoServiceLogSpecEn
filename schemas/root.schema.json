@@ -65,6 +65,10 @@
           }
         }
       }
+    },
+    "metadata": {
+      "description": "Arbitrary implementation metadata. A reader preserves it unchanged; not included in record signatures.",
+      "type": "object"
     }
   }
 }
